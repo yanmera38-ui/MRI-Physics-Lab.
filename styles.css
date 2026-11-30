@@ -1,0 +1,451 @@
+:root {
+  --bg: #08121c;
+  --panel: #0e1e2c;
+  --panel-alt: #132738;
+  --line: #28465d;
+  --text: #eaf3f8;
+  --muted: #9bb2c4;
+  --accent: #49d6ce;
+  --accent-2: #f4be5e;
+  --accent-3: #6ba8ff;
+  --ok: #59df9f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 13px;
+}
+
+header {
+  height: 58px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #071018;
+  border-bottom: 1px solid var(--line);
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  font-size: 18px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+}
+
+.brand p {
+  margin: 1px 0 0;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.header-right {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.status.on {
+  color: var(--ok);
+  border-color: #2f7c5e;
+  background: #0c2b23;
+}
+
+/* Distribución fiel al dibujo:
+   Columna izquierda: resonador 3D + botones debajo + selector y región anatómica debajo
+   Columna central inferior: resultados del estudio (cortes y datos decorativos)
+   Columna derecha: osciloscopio (arriba), variables/fórmulas/helio (centro), temperatura helio (abajo) */
+.layout-root {
+  display: grid;
+  grid-template-columns: minmax(360px, 38%) minmax(220px, 20%) minmax(390px, 42%);
+  grid-template-rows: minmax(220px, 34%) minmax(270px, 45%) minmax(115px, 21%);
+  gap: 10px;
+  padding: 10px;
+  min-height: calc(100vh - 58px);
+  max-width: 1920px;
+  margin: 0 auto;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.panel-head {
+  height: 34px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-alt);
+  flex: 0 0 auto;
+}
+
+.panel-head h2 {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.left-column {
+  grid-column: 1;
+  grid-row: 1 / 4;
+}
+
+.mri-3d-zone {
+  flex: 1 1 auto;
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+}
+
+.machine-stage {
+  position: relative;
+  flex: 1;
+  min-height: 210px;
+  background: radial-gradient(circle at center, #183448, #07121b 78%);
+}
+
+#scene {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.field-read {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgba(7, 18, 28, 0.88);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  text-align: right;
+  pointer-events: none;
+}
+
+.field-read small, .field-read span {
+  display: block;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.field-read strong {
+  font-size: 16px;
+  color: var(--accent);
+}
+
+.machine-controls {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: #0a1722;
+}
+
+.btn {
+  border: 1px solid #395c75;
+  background: #142a3c;
+  color: var(--text);
+  border-radius: 7px;
+  padding: 7px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+}
+
+.btn.active, .btn.power.active {
+  border-color: var(--ok);
+  background: #124234;
+  color: #e6fff3;
+}
+
+.anatomy-zone {
+  padding: 8px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #0b1824;
+  flex: 0 0 auto;
+}
+
+.anatomy-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.anatomy-selector label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.anatomy-selector select {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #395c75;
+  background: #08131d;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.anatomy-viewer {
+  height: 185px;
+  background: #04090f;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.anatomy-viewer img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.center-bottom-zone {
+  grid-column: 2;
+  grid-row: 2 / 4;
+}
+
+.result-sheet {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: auto;
+  flex: 1;
+}
+
+.result-card {
+  background: #f3f1e7;
+  color: #1c2228;
+  border: 1px solid #b5b09f;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.result-card h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+}
+
+.result-card p {
+  margin: 4px 0;
+  font-size: 11px;
+  color: #39424a;
+}
+
+.decor-lines div {
+  border-bottom: 1px solid #c5c0b0;
+  height: 14px;
+}
+
+.osc-zone {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.osc-canvas-wrap {
+  flex: 1;
+  padding: 8px;
+  min-height: 150px;
+}
+
+#oscCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #061018;
+  border: 1px solid #223d52;
+  border-radius: 8px;
+}
+
+.physics-zone {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.physics-grid {
+  padding: 8px 10px;
+  display: grid;
+  grid-template-columns: 1.15fr 1.05fr 0.8fr;
+  gap: 8px;
+  overflow: auto;
+  flex: 1;
+}
+
+.sliders-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.slider-item {
+  background: #091722;
+  border: 1px solid #20394d;
+  border-radius: 7px;
+  padding: 5px 8px;
+}
+
+.slider-item label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.slider-item output {
+  color: var(--accent);
+}
+
+.slider-item input[type="range"] {
+  width: 100%;
+  margin: 4px 0 0;
+  accent-color: var(--accent);
+}
+
+.formulas-col, .helium-conc-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.formula-box, .measurements-box, .helium-conc-col {
+  background: #091722;
+  border: 1px solid #20394d;
+  border-radius: 7px;
+  padding: 8px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.formula-box b, .measurements-box b, .helium-conc-col b {
+  color: var(--accent);
+}
+
+.conc-formula {
+  margin-top: 3px;
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  color: var(--accent-2);
+}
+
+.helium-temp-zone {
+  grid-column: 3;
+  grid-row: 3;
+}
+
+.helium-temp-body {
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.helium-temp-body input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent-2);
+}
+
+.helium-temp-body p {
+  margin: 0;
+  line-height: 1.35;
+}
+
+@media (max-width: 1120px) {
+  .layout-root {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto auto;
+  }
+  .left-column {
+    grid-column: 1;
+    grid-row: 1 / 3;
+  }
+  .machine-controls {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .osc-zone {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .physics-zone {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .helium-temp-zone {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  .center-bottom-zone {
+    grid-column: 1;
+    grid-row: 3;
+  }
+}
+
+@media (max-width: 720px) {
+  .layout-root {
+    display: flex;
+    flex-direction: column;
+  }
+  .physics-grid {
+    grid-template-columns: 1fr;
+  }
+}

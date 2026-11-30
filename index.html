@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MRI Physics Lab | Resonancia Magnética</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.146.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.146.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">◎</div>
+      <div>
+        <h1>MRI PHYSICS LAB</h1>
+        <p>Simulador educativo de física de resonancia magnética · Parámetros simulados</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <span class="status" id="powerStatus">● CONSOLA EN ESPERA</span>
+      <span class="status" id="heliumBadge">He: 4,2 K · RÉGIMEN CRIOGÉNICO (SIMULADO)</span>
+    </div>
+  </header>
+
+  <main class="layout-root">
+    <!-- ZONA SUPERIOR IZQUIERDA + CONTROLES + SELECTOR ANATÓMICO -->
+    <section class="panel left-column">
+      <div class="mri-3d-zone">
+        <div class="panel-head">
+          <h2>RESONADOR MAGNÉTICO 3D</h2>
+          <span class="muted">Arrastra para rotar · Rueda para acercar/alejar</span>
+        </div>
+        <div class="machine-stage">
+          <canvas id="scene"></canvas>
+          <div class="field-read">
+            <small>CAMPO B₀</small>
+            <strong id="bRead">1,50 T</strong>
+            <span id="fieldState">Campo presente · consola en espera</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Debajo de la máquina: Encendido, Iniciar estudio, Introducir camilla, Retirar camilla -->
+      <div class="machine-controls">
+        <button class="btn power" id="powerBtn">⏻ Encendido</button>
+        <button class="btn" id="startStudyBtn">▶ Iniciar estudio</button>
+        <button class="btn" id="tableInBtn">← Introducir camilla</button>
+        <button class="btn" id="tableOutBtn">Retirar camilla →</button>
+      </div>
+
+      <!-- Debajo de esos controles: Selector de región anatómica + Imagen correspondiente -->
+      <div class="anatomy-zone">
+        <div class="anatomy-selector">
+          <label for="regionSelect">REGIÓN ANATÓMICA</label>
+          <select id="regionSelect">
+            <option value="brain">Cerebro</option>
+            <option value="spine_lumbar">Columna lumbar</option>
+            <option value="knee">Rodilla</option>
+            <option value="abdomen">Abdomen</option>
+            <option value="shoulder">Hombro</option>
+            <option value="cervical">Columna cervical</option>
+          </select>
+        </div>
+        <div class="anatomy-viewer">
+          <img id="anatomyImage" src="assets/brain.jpg" alt="Resonancia magnética de Cerebro">
+        </div>
+      </div>
+    </section>
+
+    <!-- ZONA CENTRAL INFERIOR: Panel de resultados del estudio (cortes y datos ficticios decorativos) -->
+    <section class="panel center-bottom-zone">
+      <div class="panel-head">
+        <h2>RESULTADOS DEL ESTUDIO</h2>
+        <span class="muted">Cortes y datos ficticios · decorativos</span>
+      </div>
+      <div class="result-sheet">
+        <div class="result-card">
+          <h3>Corte <span id="sliceReadout">14 / 24</span></h3>
+          <p>Región: <strong id="resultRegion">Cerebro</strong></p>
+          <p>Serie ilustrativa: Estudio simulado</p>
+          <div class="decor-lines">
+            <div></div>
+            <div></div>
+            <div></div>
+          </div>
+        </div>
+        <div class="result-card">
+          <h3>DATOS</h3>
+          <p>Secuencia ficticia: <strong id="seqDummy">T2-FSE</strong></p>
+          <p>TR / TE ficticios: <strong id="trteDummy">2400 ms / 90 ms</strong></p>
+          <p>Espesor corte (decorativo): <strong id="thickDummy">4,0 mm</strong></p>
+          <div class="decor-lines">
+            <div></div>
+            <div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZONA SUPERIOR DERECHA: Osciloscopio interactivo -->
+    <section class="panel osc-zone">
+      <div class="panel-head">
+        <h2>OSCILOSCOPIO · SEÑALES FÍSICAS</h2>
+        <span class="muted" id="oscStatus">F<sub>B</sub> · V · I (A) · B · T<sub>He</sub></span>
+      </div>
+      <div class="osc-canvas-wrap">
+        <canvas id="oscCanvas" width="840" height="240"></canvas>
+      </div>
+    </section>
+
+    <!-- ZONA CENTRAL DERECHA: Controles deslizantes, fórmulas y mediciones, concentración de helio -->
+    <section class="panel physics-zone">
+      <div class="panel-head">
+        <h2>VARIABLES FÍSICAS, FÓRMULAS Y CONCENTRACIÓN DE HELIO</h2>
+        <span class="muted">Parámetros simulados</span>
+      </div>
+
+      <div class="physics-grid">
+        <div class="sliders-col">
+          <div class="slider-item">
+            <label>Campo magnético B <output id="bFieldOut">1,50 T</output></label>
+            <input id="bFieldSlider" type="range" min="0.2" max="3.0" step="0.05" value="1.5">
+          </div>
+          <div class="slider-item">
+            <label>Fuerza magnética F<sub>B</sub> <output id="forceSliderOut">90,00 N</output></label>
+            <input id="forceSlider" type="range" min="0" max="600" step="1" value="90">
+          </div>
+          <div class="slider-item">
+            <label>Corriente eléctrica I <output id="currentOut">120,0 A</output></label>
+            <input id="currentSlider" type="range" min="5" max="300" step="1" value="120">
+          </div>
+          <div class="slider-item">
+            <label>Longitud L (simulada) <output id="lengthOut">0,50 m</output></label>
+            <input id="lengthSlider" type="range" min="0.1" max="2.0" step="0.05" value="0.5">
+          </div>
+          <div class="slider-item">
+            <label>Ángulo θ <output id="angleOut">90°</output></label>
+            <input id="angleSlider" type="range" min="0" max="180" step="5" value="90">
+          </div>
+          <div class="slider-item">
+            <label>Voltaje V <output id="voltageOut">480 V</output></label>
+            <input id="voltageSlider" type="range" min="10" max="1000" step="10" value="480">
+          </div>
+        </div>
+
+        <div class="formulas-col">
+          <div class="formula-box">
+            <strong>F<sub>B</sub> = I × L × B × sen(θ)</strong>
+            <div class="muted">Fórmulas aplicadas para medir la onda</div>
+            <div>I = <b id="measCurrent">120,0 A</b></div>
+            <div>V = <b id="measVoltage">480 V</b></div>
+            <div>F<sub>B</sub> = <b id="calcForce">90,00 N</b></div>
+            <div>L = <b id="measLength">0,50 m</b> · θ = <b id="measAngle">90°</b></div>
+            <div>B efectivo = <b id="measB">1,500 T</b></div>
+          </div>
+          <div class="measurements-box">
+            <strong>Relaciones eléctricas (simuladas)</strong>
+            <div>Ley de Ohm: V = I × R → R(T<sub>He</sub>) = <b id="calcResistance">4,00 Ω</b></div>
+            <div>Potencia: P = V × I = <b id="calcPower">57.600 W</b></div>
+            <div>Estabilidad B: <b id="measStability">100,0 %</b></div>
+          </div>
+        </div>
+
+        <div class="helium-conc-col">
+          <strong>Concentración de helio</strong>
+          <div class="conc-formula">n = N<sub>e⁻ / He</sub> / V</div>
+          <div class="conc-formula">V · A · L → n = N / V</div>
+          <div class="conc-val">n = <b id="heliumConc">1,00 × 10²² m⁻³</b></div>
+          <div class="conc-meta">Fase (simulada): <b id="heliumPhase">Líquido criogénico</b></div>
+          <div class="muted">Valor educativo simulado según T<sub>He</sub>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ZONA INFERIOR DERECHA: Control de temperatura del helio -->
+    <section class="panel helium-temp-zone">
+      <div class="panel-head">
+        <h2>TEMPERATURA HELIO</h2>
+        <span class="muted" id="supercondStatus">Régimen criogénico · superconductividad activa</span>
+      </div>
+      <div class="helium-temp-body">
+        <label for="heliumTempSlider">
+          Temperatura del helio: <strong id="heliumTempOut">4,2 K</strong>
+        </label>
+        <input id="heliumTempSlider" type="range" min="2.0" max="12.0" step="0.1" value="4.2">
+        <p id="heliumModelNote" class="muted">
+          Modelo educativo: a 4,2 K se mantiene la superconductividad; al elevar T<sub>He</sub> aumenta la resistencia de bobinas y cae la estabilidad del campo magnético.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
